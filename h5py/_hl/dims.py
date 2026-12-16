@@ -94,32 +94,33 @@ class DimensionProxy(base.CommonStateObject):
         with phil:
             h5ds.detach_scale(self._id, dset.id, self._dimension)
 
+    def _scale_ids(self):
+        scales = []
+        # H5DSiterate raises an error if there are no dimension scales,
+        # rather than iterating 0 times.  See #483.
+        if len(self) > 0:
+            h5ds.iterate(self._id, self._dimension, scales.append, 0)
+        return scales
+
     def items(self):
         """ Get a list of (name, Dataset) pairs with all scales on this
         dimension.
         """
         with phil:
-            scales = []
-
-            # H5DSiterate raises an error if there are no dimension scales,
-            # rather than iterating 0 times.  See #483.
-            if len(self) > 0:
-                h5ds.iterate(self._id, self._dimension, scales.append, 0)
-
             return [
                 (self._d(h5ds.get_scale_name(x)), Dataset(x))
-                for x in scales
+                for x in self._scale_ids()
                 ]
 
     def keys(self):
         """ Get a list of names for the scales on this dimension. """
         with phil:
-            return [key for (key, _) in self.items()]
+            return [self._d(h5ds.get_scale_name(x)) for x in self._scale_ids()]
 
     def values(self):
         """ Get a list of Dataset for scales on this dimension. """
         with phil:
-            return [val for (_, val) in self.items()]
+            return [Dataset(x) for x in self._scale_ids()]
 
     @with_phil
     def __repr__(self):

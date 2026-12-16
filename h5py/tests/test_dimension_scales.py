@@ -183,6 +183,21 @@ class TestDimensionsHighLevel(BaseDataset):
         self.assertEqual(self.f['data'].dims[2][''], self.f['x1'])
         self.assertEqual(self.f['data'].dims[2]['x2 name'], self.f['x2'])
 
+    def test_empty_scales(self):
+        dim = self.f['data'].dims[0]
+        self.assertEqual(dim.keys(), [])
+        self.assertEqual(dim.values(), [])
+        self.assertEqual(dim.items(), [])
+
+    def test_duplicate_scale_names(self):
+        dim = self.f['data'].dims[2]
+        extra = self.f.create_dataset('extra', data=[1, 2])
+        extra.make_scale('x2 name')
+        dim.attach_scale(extra)
+        self.assertEqual(dim.keys(), ['', 'x2 name', 'x2 name'])
+        self.assertEqual(dim.values(), [self.f['x1'], self.f['x2'], extra])
+        self.assertEqual(dim.items(), list(zip(dim.keys(), dim.values())))
+
     def test_get_items(self):
         self.assertEqual(
             self.f['data'].dims[2].items(),
